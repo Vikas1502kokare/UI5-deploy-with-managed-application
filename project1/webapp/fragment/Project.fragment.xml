@@ -1,0 +1,43 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:f="sap.ui.layout.form"
+>
+    <Dialog
+        id="createProjectDialog"
+        title="Create New Project"
+        contentWidth="400px"
+    >
+        <content>
+            <f:SimpleForm
+                editable="true"
+                layout="ResponsiveGridLayout"
+            >
+                <f:content>
+                    <Label
+                        text="Project Name"
+                        required="true"
+                    />
+                     <Input
+                        id="newProjectNameInput"
+                        value="{ui>/newProjectName}"
+                        placeholder="Enter project name..."
+                        submit=".onCreateProjectSave"
+                    />
+                </f:content>
+            </f:SimpleForm>
+        </content>
+        <buttons>
+            <Button
+                text="Create"
+                type="Emphasized"
+                press=".onCreateProjectSave"
+            />
+            <Button
+                text="Cancel"
+                press=".onCreateProjectCancel"
+                type="Transparent"
+            />
+        </buttons>
+    </Dialog>
+</core:FragmentDefinition>

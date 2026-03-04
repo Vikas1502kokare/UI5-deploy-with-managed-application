@@ -1,0 +1,377 @@
+<mvc:View
+    controllerName="project1.controller.View1"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:f="sap.f"
+    xmlns:layout="sap.ui.layout"
+    xmlns:core="sap.ui.core"
+    xmlns:unified="sap.ui.unified"
+    displayBlock="true"
+>
+    <f:DynamicPage
+        id="page"
+        headerExpanded="true"
+        class="sapUiNoContentPadding"
+    >
+        <f:title>
+            <f:DynamicPageTitle>
+                <f:heading>
+                    <HBox alignItems="Center">
+                        <Title
+                            text="Active Project "
+                            class="sapUiTinyMarginRight "
+                        />
+                        <Select
+                            id="projectSelect"
+                            items="{/Projects}"
+                            selectedKey="{ui>/selectedProjectId}"
+                            change=".onProjectChange"
+                            class="sapUiSmallMarginEnd sapUiSmallMarginBegin"
+                        >
+                            <core:Item
+                                key="{ID}"
+                                text="{name}"
+                            />
+                        </Select>
+                        <Button
+                            icon="sap-icon://add"
+                            type="Transparent"
+                            press=".createNewProject"
+                            tooltip="Create New Project"
+                        />
+                    </HBox>
+                </f:heading>
+                <f:expandedContent>
+                    <HBox class="sapUiSmallMarginTop">
+                        <Label
+                            text="Start: {ui>/projectTimeline/startStr}"
+                            class="sapUiMediumMarginEnd"
+                        />
+                        <Label
+                            text="End: {ui>/projectTimeline/endStr}"
+                            class="sapUiMediumMarginEnd"
+                        />
+                        <Label
+                            text="Total Duration: {ui>/projectTimeline/totalHours} hours"
+                        />
+                    </HBox>
+                </f:expandedContent>
+                <f:actions>
+                    <Select
+                        id="templateSelect"
+                        forceSelection="false"
+                        change=".loadTemplate"
+                        selectedKey="{ui>/selectedTemplateId}"
+                        items="{/Templates}"
+                        enabled="{= ${ui>/activeTab} !== 'Templates' }"
+                        tooltip="Apply Template..."
+                    >
+                        <core:Item
+                            key="{ID}"
+                            text="{name}"
+                        />
+                    </Select>
+                    <Button
+                        text="Recalculate Schedule"
+                        type="Emphasized"
+                        press=".forceCalculate"
+                        enabled="{= ${ui>/activeTab} !== 'Templates' }"
+                    />
+                </f:actions>
+            </f:DynamicPageTitle>
+        </f:title>
+
+                        <f:content>
+                     <IconTabBar
+                    expandable="false"
+                    id="idIconTabBar"
+                    selectedKey="{ui>/activeTab}"
+                    select=".onTabSelect"
+                    class="sapUiNoContentPadding"
+                >
+                <items>
+                   <IconTabFilter key="dashboard" text="My Dashboard">
+    <VBox class="sapUiSmallMargin">
+        
+        <Panel backgroundDesign="Solid" class="sapUiTinyMarginBottom borderPanel">
+            <content>
+                <VBox class="sapUiSmallMargin">
+                    <Title text="Good Morning, John Doe (Dev)" level="H2" class="sapUiTinyMarginBottom"/>
+                    <Text text="Here is your daily overview across all active projects." class="sapUiTinyMarginBottom sapUiThemeTextSecondary"/>
+                </VBox>
+            </content>
+        </Panel>
+
+        <HBox wrap="Wrap" class="sapUiTinyMarginBottom">
+            <GenericTile 
+                class="sapUiTinyMarginEnd sapUiTinyMarginTop" 
+                header="TASKS TODAY"
+                frameType="OneByOne">
+                <TileContent>
+                    <NumericContent 
+                        value="{ui>/dashboard/tasksTodayCount}" 
+                        valueColor="Neutral" 
+                    />
+                </TileContent>
+            </GenericTile>
+             <GenericTile 
+                class="sapUiTinyMarginEnd sapUiTinyMarginTop" 
+                header="COMPLETED TODAY"
+                frameType="OneByOne">
+                <TileContent>
+                    <NumericContent 
+                        value="{ui>/dashboard/tasksTodayCount}" 
+                        valueColor="Neutral" 
+                    />
+                </TileContent>
+            </GenericTile>
+             <GenericTile 
+                class="sapUiTinyMarginEnd sapUiTinyMarginTop" 
+                header="ALLOCATED HOURS "
+                frameType="OneByOne">
+                <TileContent>
+                    <NumericContent 
+                        value="{ui>/dashboard/tasksTodayCount}" 
+                        valueColor="Neutral" 
+                    />
+                </TileContent>
+            </GenericTile>
+        </HBox>
+
+        <Table
+            id="wbsTablePH"
+            items="{
+                path: 'tasks',
+                parameters: { 
+                    $$updateGroupId: 'scheduleGroup',
+                    $select: 'phase' 
+                }
+            }"
+            sticky="ColumnHeaders"
+        >
+            <headerToolbar>
+                <OverflowToolbar>
+                    <Title text="My Tasks For Today" />
+                    <ToolbarSpacer />
+                    <!-- <Button text="Add Task" press=".addNewTask" type="Transparent" icon="sap-icon://add" />
+                    <Button text="Save Changes" press=".onSaveOData" type="Emphasized" /> -->
+                </OverflowToolbar>
+            </headerToolbar>
+            <columns>
+                <Column><Text text="Project" /></Column>
+                <Column><Text text="Task Name" /></Column>
+                <Column><Text text="Phase" /></Column>
+                 <Column><Text text="Time Today" /></Column>
+                  <Column><Text text="Status(Progess)" /></Column>
+            </columns>
+            <items>
+                <ColumnListItem>
+                    <cells>
+                        <Text text="{wbs}" />
+                        <Text text="{name}" />
+                        <Text text="{startDate}" />
+                    </cells>
+                </ColumnListItem>
+            </items>
+        </Table>
+        
+    </VBox>
+</IconTabFilter>
+
+                    <IconTabFilter
+                    select="onTabSelect"
+                        key="wbs"
+                        text="Work Breakdown Structure"
+                    >
+                   <Table
+                            id="wbsTable"
+                            items="{
+                                path: 'tasks',
+                                 sorter: { path: 'phase', group: true },
+                                parameters: { 
+                                    $select: 'phase' 
+                                }
+                            }"
+                            sticky="ColumnHeaders"
+                        >
+                        <headerToolbar>
+                            <OverflowToolbar>
+                                <Title text="Task List" />
+                                <ToolbarSpacer />
+                                <Button
+                                    text="Add Task"
+                                    press=".addNewTask"
+                                    type="Transparent"
+                                    icon="sap-icon://add"
+                                />
+                                <Button 
+                                    text="Save Changes" 
+                                    press=".onSaveOData" 
+                                    type="Emphasized" 
+                                />
+                            </OverflowToolbar>
+                        </headerToolbar>
+                        <columns>
+                            <Column width="5rem"><Text text="WBS" /></Column>
+                            <Column width="18rem"><Text text="Task Name" /></Column>
+                            <Column width="6rem" hAlign="Center"><Text text="Priority" /></Column>
+                            <Column width="7rem" hAlign="Center"><Text text="Duration (h)" /></Column>
+                            <Column width="13rem"><Text text="Start Time" /></Column>
+                            <Column width="13rem"><Text text="End Time" /></Column>
+                            <Column width="6rem" hAlign="Center"><Text text="Pred." /></Column>
+                            <Column width="10rem"><Text text="Resource" /></Column>
+                            <Column width="3rem" hAlign="Center"><Text text="" /></Column>
+                        </columns>
+                        <items>
+                            <ColumnListItem>
+                                <cells>
+                                    <Text text="{wbs}" />
+                                    <Input value="{name}" change=".onTaskDataChange" />
+                                    <Select
+                                        selectedKey="{priority}"
+                                        change=".onTaskDataChange"
+                                        forceSelection="false"
+                                    >
+                                        <core:Item key="Critical" text="Critical" />
+                                        <core:Item key="High" text="High" />
+                                        <core:Item key="Medium" text="Medium" />
+                                        <core:Item key="Low" text="Low" />
+                                    </Select>
+                                    <Input
+                                        value="{duration}"
+                                        type="Number"
+                                        change=".onTaskDataChange"
+                                    />
+                                    <DateTimePicker
+                                        value="{startDate}"
+                                        change=".onTaskDataChange"
+                                        placeholder="Select Date &amp; Time"
+                                    />
+                                    <Input
+                                        value="{endDate}"
+                                        editable="false"
+                                    />
+                                    <Input
+                                        value="{predecessorsRaw}"
+                                        change=".onTaskDataChange"
+                                        placeholder="e.g. 1.1"
+                                    />
+                                    <Select
+                                        selectedKey="{resourceId}"
+                                        items="{path: '/Resources', templateShareable: true}"
+                                        change=".onTaskDataChange"
+                                    >
+                                        <core:Item key="{ID}" text="{name}" />
+                                    </Select>
+                                    <Button icon="sap-icon://delete" type="Reject" press=".removeTask" />
+                                </cells>
+                            </ColumnListItem>
+                        </items>
+                    </Table>
+                    </IconTabFilter>
+
+                    <IconTabFilter key="timeline" text="Project Timeline">
+                        <VBox height="100%">
+                            <PlanningCalendar
+                                id="projectTimelineCalendar"
+                                startDate="{ui>/projectTimeline/startObj}"
+                                viewKey="Week"
+                                rows="{path: 'ui>/timelineRows'}"
+                                appointmentsReducedHeight="true"
+                                showEmptyIntervalHeaders="false"
+                                class="sapUiTinyMarginBottom"
+                            >
+                                <toolbarContent>
+                                    <Title text="Project Timeline" titleStyle="H5" class="sapUiSmallMarginBegin" />
+                                    <ToolbarSpacer />
+                                </toolbarContent>
+                                <views>
+                                    <PlanningCalendarView key="Day" intervalType="Day" description="Days" intervalsS="1" intervalsM="3" intervalsL="7" />
+                                    <PlanningCalendarView key="Week" intervalType="Day" description="Weeks" intervalsS="7" intervalsM="14" intervalsL="30" />
+                                </views>
+                                <rows>
+                                    <PlanningCalendarRow title="{ui>phaseName}" appointments="{ui>appointments}">
+                                        <appointments>
+                                            <unified:CalendarAppointment
+                                                startDate="{ui>start}"
+                                                endDate="{ui>end}"
+                                                title="{ui>title}"
+                                                text="{ui>duration}h - {ui>resourceName}"
+                                                type="Type01"
+                                                icon="sap-icon://task"
+                                            />
+                                        </appointments>
+                                    </PlanningCalendarRow>
+                                </rows>
+                            </PlanningCalendar>
+
+                            <Panel headerText="Resource Allocation" expandable="false" class="sapUiNoContentPadding">
+                                <Table id="resourceTable" sticky="ColumnHeaders" growing="true" />
+                            </Panel>
+                        </VBox>
+                    </IconTabFilter>
+
+                    <IconTabFilter key="Templates" text="Manage Templates">
+                        <layout:Splitter height="100%">
+                            <layout:contentAreas>
+                                <List
+                                    id="templateMasterList"
+                                    items="{/Templates}"
+                                    mode="SingleSelectMaster"
+                                    selectionChange=".onTemplateSelect"
+                                >
+                                    <layoutData>
+                                        <layout:SplitterLayoutData size="30%" />
+                                    </layoutData>
+                                    <headerToolbar>
+                                        <Toolbar>
+                                            <Title text="Templates" level="H2" />
+                                            <ToolbarSpacer />
+                                            <Button text="New" press=".createNewTemplate" type="Transparent" />
+                                        </Toolbar>
+                                    </headerToolbar>
+                                    <StandardListItem
+                                        title="{name}"
+                                        type="Active"
+                                    />
+                                </List>
+
+                                <Table id="templateTasksTable" items="{path: 'tasks', parameters: {$$updateGroupId: 'templateGroup'}}">
+                                    <headerToolbar>
+                                        <OverflowToolbar>
+                                            <Input value="{name}" width="50%" editable="{ui>/templateEditing}" change=".onTemplateNameChange" />
+                                            <ToolbarSpacer />
+                                            <Button icon="sap-icon://edit" text="Edit" press=".toggleTemplateEdit" type="Transparent" />
+                                            <Button text="Add Phase/Task" press=".addTemplateTask" icon="sap-icon://add" enabled="{ui>/templateEditing}" />
+                                            <Button text="Save" press=".onSaveTemplateOData" type="Emphasized" visible="{ui>/templateEditing}" />
+                                        </OverflowToolbar>
+                                    </headerToolbar>
+                                    <columns>
+                                        <Column><Text text="Phase" /></Column>
+                                        <Column width="5rem"><Text text="WBS" /></Column>
+                                        <Column><Text text="Task Name" /></Column>
+                                        <Column width="6rem"><Text text="Dur (hrs)" /></Column>
+                                        <Column width="6rem"><Text text="Pred." /></Column>
+                                        <Column hAlign="Center" />
+                                    </columns>
+                                    <items>
+                                        <ColumnListItem type="Inactive">
+                                            <cells>
+                                                <Input value="{phase}" editable="{ui>/templateEditing}" />
+                                                <Input value="{wbs}" editable="{ui>/templateEditing}" width="5rem" />
+                                                <Input value="{name}" editable="{ui>/templateEditing}" />
+                                                <Input value="{duration}" type="Number" editable="{ui>/templateEditing}" width="5rem" />
+                                                <Input value="{predecessorsRaw}" editable="{ui>/templateEditing}" width="5rem" />
+                                                <Button icon="sap-icon://delete" type="Reject" press=".removeTemplateTask" tooltip="Delete Task" visible="{ui>/templateEditing}" width="2.2rem" />
+                                            </cells>
+                                        </ColumnListItem>
+                                    </items>
+                                </Table>
+                            </layout:contentAreas>
+                        </layout:Splitter>
+                    </IconTabFilter>
+                </items>
+            </IconTabBar>
+        </f:content>
+    </f:DynamicPage>
+</mvc:View>
